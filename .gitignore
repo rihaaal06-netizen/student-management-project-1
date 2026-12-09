@@ -1,0 +1,7 @@
+__pycache__/
+.seedtest/
+*.pyc
+students.db
+server.log
+.venv/
+venv/
