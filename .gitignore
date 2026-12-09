@@ -1,5 +1,6 @@
 __pycache__/
 .seedtest/
+.secret_key
 *.pyc
 students.db
 server.log

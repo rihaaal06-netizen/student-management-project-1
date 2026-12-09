@@ -38,6 +38,10 @@ const els = {
   deleteName: $("#deleteName"),
   toasts: $("#toasts"),
   app: $(".app"),
+  userName: $("#sidebarUserName"),
+  userRole: $("#sidebarUserRole"),
+  userAvatar: $(".sidebar-footer .avatar"),
+  logoutBtn: $("#logoutBtn"),
 };
 
 const FIELDS = ["student_id", "full_name", "roll_number", "email", "phone", "course", "department"];
@@ -116,6 +120,11 @@ async function api(path, options = {}) {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
+  if (res.status === 401) {
+    // The session cookie is gone or expired — send the user back to log in.
+    window.location.replace("/login");
+    throw new Error("Your session has expired. Please sign in again.");
+  }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
@@ -472,6 +481,28 @@ document.querySelectorAll(".nav-item").forEach((item) => {
   });
 });
 
+/* ------------------------------- Session ----------------------------- */
+
+async function loadSession() {
+  try {
+    const session = await api("/session");
+    els.userName.textContent = session.username;
+    els.userAvatar.textContent = initials(session.username) || "A";
+    els.userRole.textContent = session.role || "Administrator";
+  } catch (err) {
+    // api() already redirected to the login page on 401.
+  }
+}
+
+els.logoutBtn.addEventListener("click", async () => {
+  els.logoutBtn.disabled = true;
+  try {
+    await fetch(`${API}/logout`, { method: "POST", cache: "no-store" });
+  } finally {
+    window.location.replace("/login");
+  }
+});
+
 /* -------------------------------- Init ------------------------------- */
 
 $("#today").textContent = new Date().toLocaleDateString(undefined, {
@@ -481,6 +512,7 @@ $("#today").textContent = new Date().toLocaleDateString(undefined, {
   year: "numeric",
 });
 
+loadSession();
 refresh().finally(() => {
   els.loadingState.hidden = true;
 });

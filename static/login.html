@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — EduAdmin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="login-body">
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+    <symbol id="i-graduation" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 5.2A9.9 9.9 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3 3.9"/><path d="M6.1 6.1A17.6 17.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1"/><path d="M2 2l20 20"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  </svg>
+
+  <main class="login-page">
+    <section class="login-aside">
+      <div class="login-brand">
+        <div class="brand-mark"><svg><use href="#i-graduation"/></svg></div>
+        <div class="brand-text">
+          <span class="brand-name">EduAdmin</span>
+          <span class="brand-sub">Student Management</span>
+        </div>
+      </div>
+      <h1 class="login-claim">Manage every student record in one place.</h1>
+      <p class="login-claim-sub">
+        Track enrolment, search by name or roll number, and keep departments and
+        courses up to date from a single dashboard.
+      </p>
+      <ul class="login-points">
+        <li><svg><use href="#i-user"/></svg>Add, update and remove records</li>
+        <li><svg><use href="#i-lock"/></svg>Administrator-only access</li>
+      </ul>
+    </section>
+
+    <section class="login-card">
+      <h2 class="login-title">Sign in</h2>
+      <p class="login-sub">Enter your administrator username and password to continue.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-icon">
+            <svg><use href="#i-user"/></svg>
+            <input id="username" name="username" type="text" autocomplete="username"
+              placeholder="admin" autofocus required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-icon has-action">
+            <svg><use href="#i-lock"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password"
+              placeholder="••••••••" required />
+            <button class="pw-toggle" id="pwToggle" type="button" aria-label="Show password">
+              <svg><use href="#i-eye" id="pwIcon"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="form-error" id="loginError" hidden></p>
+
+        <button class="btn btn-primary login-submit" type="submit" id="loginBtn">Sign in</button>
+      </form>
+
+      <p class="login-hint">
+        Demo account — username <strong>admin</strong>, password <strong>admin123</strong>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const errorBox = document.getElementById("loginError");
+    const submitBtn = document.getElementById("loginBtn");
+    const pwInput = document.getElementById("password");
+    const pwToggle = document.getElementById("pwToggle");
+    const pwIcon = document.getElementById("pwIcon");
+
+    pwToggle.addEventListener("click", () => {
+      const show = pwInput.type === "password";
+      pwInput.type = show ? "text" : "password";
+      pwToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      pwIcon.setAttribute("href", show ? "#i-eye-off" : "#i-eye");
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.hidden = true;
+
+      const username = document.getElementById("username").value.trim();
+      const password = pwInput.value;
+      if (!username || !password) {
+        errorBox.textContent = "Enter both a username and a password.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in…";
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(
+            (data && typeof data.detail === "string" && data.detail) ||
+            "Invalid username or password"
+          );
+        }
+        window.location.replace("/");
+      } catch (err) {
+        errorBox.textContent = err.message || "Could not sign in. Try again.";
+        errorBox.hidden = false;
+        pwInput.value = "";
+        pwInput.focus();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign in";
+      }
+    });
+  </script>
+</body>
+</html>

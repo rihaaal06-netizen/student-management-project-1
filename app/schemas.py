@@ -35,3 +35,20 @@ class StudentOut(StudentBase):
 
     id: int
     created_at: datetime
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=64)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class SessionOut(BaseModel):
+    username: str
+    role: str = "Administrator"
+
+
+class TokenOut(SessionOut):
+    """Login response: the issued JWT plus who it belongs to."""
+
+    access_token: str
+    token_type: str = "bearer"

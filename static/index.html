@@ -30,6 +30,7 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
     <symbol id="i-graduation" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
   </svg>
 
   <div class="app">
@@ -62,13 +63,17 @@
         <a class="nav-item" href="#recent">
           <svg><use href="#i-clock"/></svg><span>Recently Added</span>
         </a>
+        <p class="nav-label">Account</p>
+        <button class="nav-item" type="button" id="logoutBtn">
+          <svg><use href="#i-logout"/></svg><span>Sign out</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
         <div class="avatar avatar-sm">AD</div>
         <div class="sidebar-user">
-          <span class="sidebar-user-name">Administrator</span>
-          <span class="sidebar-user-role">admin@eduadmin.io</span>
+          <span class="sidebar-user-name" id="sidebarUserName">Administrator</span>
+          <span class="sidebar-user-role" id="sidebarUserRole">Signed in</span>
         </div>
         <span class="status-dot" title="Online"></span>
       </div>
